@@ -1,0 +1,49 @@
+name: Build KRAFTI Android
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare project
+        run: |
+          if [ -f krafti_app.zip ]; then
+            mkdir -p "$RUNNER_TEMP/p" && unzip -q krafti_app.zip -d "$RUNNER_TEMP/p"
+            echo "APP=$RUNNER_TEMP/p/krafti_app" >> "$GITHUB_ENV"
+          else
+            echo "APP=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
+          fi
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.24.5"
+          channel: stable
+          cache: true
+
+      - name: Build release APK and AAB
+        working-directory: ${{ env.APP }}
+        run: |
+          flutter pub get
+          flutter build apk --release
+          flutter build appbundle --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: krafti-apk
+          path: ${{ env.APP }}/build/app/outputs/flutter-apk/app-release.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: krafti-aab
+          path: ${{ env.APP }}/build/app/outputs/bundle/release/app-release.aab
