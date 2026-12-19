@@ -1,5 +1,5 @@
-# KRAFTI (Flutter, Android)
-
+# KRAFTI (Flutter,Android)
+Build trigger
 Requires Flutter >= 3.27 (Dart >= 3.3).
 
 ## Setup
